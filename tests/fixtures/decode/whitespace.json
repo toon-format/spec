@@ -79,7 +79,12 @@
     {
       "name": "decodes tabular rows with CRLF line terminators",
       "input": "items[2]{a,b}:\r\n  1,2\r\n  3,4\r\n",
-      "expected": { "items": [{ "a": 1, "b": 2 }, { "a": 3, "b": 4 }] },
+      "expected": {
+        "items": [
+          { "a": 1, "b": 2 },
+          { "a": 3, "b": 4 }
+        ]
+      },
       "specSection": "12"
     },
     {
@@ -107,9 +112,7 @@
       "name": "treats a hyphen followed by trailing spaces as the bare marker",
       "input": "a[1]: \n  - ",
       "expected": {
-        "a": [
-          {}
-        ]
+        "a": [{}]
       },
       "specSection": "12",
       "note": "Trailing spaces are stripped before line classification",
@@ -121,14 +124,9 @@
       "expected": {
         "items": [
           "\u00a0a",
-          [
-            1,
-            2
-          ],
+          [1, 2],
           {
-            "k": [
-              "v"
-            ]
+            "k": ["v"]
           }
         ]
       },

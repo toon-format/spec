@@ -67,7 +67,10 @@
     {
       "name": "encodes nested arrays with tab delimiter",
       "input": {
-        "pairs": [["a", "b"], ["c", "d"]]
+        "pairs": [
+          ["a", "b"],
+          ["c", "d"]
+        ]
       },
       "expected": "pairs[2\t]:\n  - [2\t]: a\tb\n  - [2\t]: c\td",
       "options": {
@@ -78,7 +81,10 @@
     {
       "name": "encodes nested arrays with pipe delimiter",
       "input": {
-        "pairs": [["a", "b"], ["c", "d"]],
+        "pairs": [
+          ["a", "b"],
+          ["c", "d"]
+        ],
         "items": [{ "k": [[1, { "x": 1 }]] }]
       },
       "expected": "pairs[2|]:\n  - [2|]: a|b\n  - [2|]: c|d\nitems[1|]:\n  - k[1|]:\n      - [2|]:\n        - 1\n        - x: 1",

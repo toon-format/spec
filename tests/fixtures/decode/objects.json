@@ -359,15 +359,9 @@
       "name": "reads an NBSP before a quote, bracket segment, or nested field group as part of the name",
       "input": "\u00a0[1]: z\n\u00a0\"q\"[1]: w\nn\u00a0[1]: y\na[1]{b\u00a0{c}}:\n  1",
       "expected": {
-        "\u00a0": [
-          "z"
-        ],
-        "\u00a0\"q\"": [
-          "w"
-        ],
-        "n\u00a0": [
-          "y"
-        ],
+        "\u00a0": ["z"],
+        "\u00a0\"q\"": ["w"],
+        "n\u00a0": ["y"],
         "a": [
           {
             "b\u00a0": {
@@ -384,10 +378,7 @@
       "name": "accepts a header key outside the encoder unquoted-key pattern",
       "input": "foo-bar[2]: 1,2",
       "expected": {
-        "foo-bar": [
-          1,
-          2
-        ]
+        "foo-bar": [1, 2]
       },
       "specSection": "7.4",
       "minSpecVersion": "4.1"
@@ -414,10 +405,7 @@
       "name": "materializes __proto__ array header key as an ordinary own key",
       "input": "__proto__[2]: 1,2",
       "expected": {
-        "__proto__": [
-          1,
-          2
-        ]
+        "__proto__": [1, 2]
       },
       "specSection": "15"
     },

@@ -6,7 +6,7 @@ TOON does not define a schema language, embed JSON Schema, or require decoders t
 
 TOON is already JSON Schema compatible at the data-model level: a schema that validates a JSON value validates the decoded TOON document too. What these requests add is schema syntax inside TOON, with decoders required to resolve it:
 
-> What the RFC is really asking for is a *schema authoring syntax* embedded in TOON, plus normative requirements on decoders to resolve `$ref`, evaluate `allOf`, etc. That's a much larger surface area, and it would couple the core spec to every future JSON Schema draft revision. I'd rather keep SPEC.md scoped to one job: *how JSON values are serialized as text*.
+> What the RFC is really asking for is a _schema authoring syntax_ embedded in TOON, plus normative requirements on decoders to resolve `$ref`, evaluate `allOf`, etc. That's a much larger surface area, and it would couple the core spec to every future JSON Schema draft revision. I'd rather keep SPEC.md scoped to one job: _how JSON values are serialized as text_.
 > – [spec#7](https://github.com/toon-format/spec/issues/7#issuecomment-3941530685)
 
 Header syntax like `@SchemaName` would also break every conforming parser (§6). Decode, then validate with the tooling you already use; a JSON Schema document itself encodes as TOON like any other value. A companion document or package one layer above the format – never normative in `SPEC.md` – is welcome ([toon#126](https://github.com/toon-format/toon/pull/126#issuecomment-3571906444)).

@@ -2,12 +2,12 @@
 
 ## Quick Reference: What Process Do I Need?
 
-| Change Type | Examples | Process |
-| ----------- | -------- | ------- |
-| **Fixes** | Typos, grammar, broken links, clarifying wording | Direct PR |
-| **Test Fixtures** | New test cases, edge case tests, validation tests | Direct PR (see [tests/README.md](./tests/README.md)) |
-| **Minor Changes** | Spec clarifications that may affect implementations | Issue first → PR |
-| **Major Changes** | New syntax, encoding rules, breaking changes | RFC process (see below) |
+| Change Type       | Examples                                            | Process                                              |
+| ----------------- | --------------------------------------------------- | ---------------------------------------------------- |
+| **Fixes**         | Typos, grammar, broken links, clarifying wording    | Direct PR                                            |
+| **Test Fixtures** | New test cases, edge case tests, validation tests   | Direct PR (see [tests/README.md](./tests/README.md)) |
+| **Minor Changes** | Spec clarifications that may affect implementations | Issue first → PR                                     |
+| **Major Changes** | New syntax, encoding rules, breaking changes        | RFC process (see below)                              |
 
 ## RFC Process
 

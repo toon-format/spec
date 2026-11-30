@@ -56,6 +56,7 @@ https://www.iso.org/standard/70907.html
 ## Table of Contents
 
 - [Introduction](#introduction-informative)
+
 1. [Terminology and Conventions](#1-terminology-and-conventions)
 2. [Data Model](#2-data-model)
 3. [Encoding Normalization (Reference Encoder)](#3-encoding-normalization-reference-encoder)
@@ -77,6 +78,7 @@ https://www.iso.org/standard/70907.html
 19. [Intellectual Property Considerations](#19-intellectual-property-considerations)
 
 **Appendices:**
+
 - [Appendix A: Examples (Informative)](#appendix-a-examples-informative)
 - [Appendix B: Parsing Helpers (Informative)](#appendix-b-parsing-helpers-informative)
 - [Appendix C: Test Suite and Compliance (Informative)](#appendix-c-test-suite-and-compliance-informative)
@@ -92,17 +94,20 @@ TOON is a token-efficient text format for JSON-shaped data, designed primarily f
 ### Applicability and Non-Goals
 
 Use TOON when:
+
 - arrays of objects share the same fields (uniform tabular data),
 - deterministic, minimally quoted text is desirable,
 - explicit lengths and fixed row widths help detect truncation or malformed data,
 - you want unambiguous, human-readable structure without repeating keys.
 
 TOON is not intended to replace:
+
 - JSON for non-uniform or deeply nested structures where repeated keys are not dominant,
 - CSV for flat, strictly tabular data without nesting,
 - general-purpose storage or public APIs. TOON carries the JSON data model; it is a transport/authoring format with explicit structure, not an extended type system or schema language.
 
 Out of scope:
+
 - inline or trailing comments and annotations (full-line comment lines are decode-side syntax, §5.1),
 - alternative number systems or locale-specific formatting,
 - user-defined escape sequences or control directives.
@@ -145,7 +150,7 @@ All normative text is in Sections 1–16; the appendices and all examples are in
 
 ### 1.4 Array and Tabular Terms
 
-A *form* is one rendering of a value. Which form an encoder emits follows from the value's shape under the detection rules of §9 and from the position the value occupies, not from encoder preference; the four forms are:
+A _form_ is one rendering of a value. Which form an encoder emits follows from the value's shape under the detection rules of §9 and from the position the value occupies, not from encoder preference; the four forms are:
 
 - Inline form: A primitive array rendered on its own header line, values joined by the active delimiter (§9.1).
 - List form: A non-empty array rendered as one list item per line, used when neither the inline form nor a tabular form applies (§9.2, §9.4).
@@ -307,6 +312,7 @@ Throughout this specification, a `"` opens a quoted span wherever it occurs in a
 Headers declare a length and the active delimiter.
 
 Header shapes:
+
 - Keyless header without a field list: [N<delim?>]:
 - With key: key[N<delim?>]:
 - Tabular header: key[N<delim?>]{field1<delim>field2<delim>…}:
@@ -314,6 +320,7 @@ Header shapes:
 - Keyed header (objects, §9.5): key[N:<delim?>]{field1<delim>field2<delim>…}:
 
 Where:
+
 - N is the non-negative integer length (array length, or entry count in a keyed header).
 - <delim?> is:
   - absent for comma (","),
@@ -322,11 +329,13 @@ Where:
 - Field names in braces are encoded as keys (§7.3). A field entry MAY be followed by a nested field group.
 
 Spacing and delimiters:
+
 - Every header MUST include a colon after the bracket segment and optional field list.
 - Spaces after the colon are governed by §12.
 - The bracket segment's delimiter symbol declares the active delimiter – comma when absent, regardless of any parent header. It splits the header's field list at every nesting level, the inline primitive array on that header line, and the tabular rows or keyed entry rows in its scope (§11.2).
 
 Normative header grammar (ABNF):
+
 ```
 ; Core rules per RFC 5234 §B.1 (ALPHA, DIGIT, DQUOTE, HTAB)
 
@@ -357,6 +366,7 @@ Note: The grammar above specifies header syntax only. Tabular row disambiguation
 Whitespace (§1.2) MUST NOT appear between a key and its bracket segment or between a field name and its nested field group, and `]` MUST be followed directly by `{` or `:` (e.g., `foo [2]:`, `t<TAB>[2]:`, `{b {c}}`, `[1][bar]:`, `[2]extra:`, `[2] :`); each is a header syntax error. Any other character before the `[` or `{` belongs to the key or field name: `n<NBSP>[1]: y` decodes to `{"n\u00a0": ["y"]}`.
 
 Decoding requirements:
+
 - N matches `length`: `[03]`, `[-1]`, and `key[]:` are header syntax errors (§14.2); the empty-array value `key: []` (§9.1) is unaffected, since its `[]` follows the colon. N has no upper bound: a length the implementation cannot represent still forms a header, and its count is unmet (§14.1).
 - A colon immediately after the length and before the optional delimiter symbol marks a keyed header (§9.5): `[N:]` declares comma, `[N:<TAB>]` tab, `[N:|]` pipe. The colon MUST occupy exactly that position – tokens such as `[2|:]`, `[2 :]`, or `[2:,]` are malformed bracket segments, and the length rules above apply unchanged (`[03:]` is malformed).
 - A keyed header MUST carry a field list: `key[2:]:` without braces is a header syntax error (§14.2).
@@ -372,17 +382,17 @@ Decoding requirements:
 
 In quoted strings and keys, codepoints are encoded according to the following table; rows are matched top-to-bottom, and the first matching row applies. Encoders MUST follow the **Encoder** column; decoders MUST follow the **Decoder** column.
 
-| Codepoint set                                          | Encoder                                       | Decoder                                                         |
-|--------------------------------------------------------|-----------------------------------------------|-----------------------------------------------------------------|
-| `\` (U+005C)                                           | MUST emit `\\`                                | MUST decode `\\` → `\`                                          |
-| `"` (U+0022)                                           | MUST emit `\"`                                | MUST decode `\"` → `"`                                          |
-| LF (U+000A)                                            | MUST emit `\n`                                | MUST decode `\n` → LF                                           |
-| CR (U+000D)                                            | MUST emit `\r`                                | MUST decode `\r` → CR                                           |
-| HTAB (U+0009)                                          | MUST emit `\t`                                | MUST decode `\t` → HTAB                                         |
-| Other U+0000–U+001F controls                           | MUST emit `\uXXXX` with lowercase hex         | MUST decode `\uXXXX` (case-insensitive hex)                     |
-| U+D800–U+DFFF surrogates                               | (not produced by valid encoders)              | MUST reject when decoded from `\uXXXX`, lone or paired          |
-| Other BMP codepoints (U+0020–U+D7FF, U+E000–U+FFFF)    | MUST emit literal UTF-8                       | MUST accept either form                                         |
-| Supplementary scalar values (U+10000–U+10FFFF)         | MUST emit as literal UTF-8                    | MUST accept literal UTF-8; surrogate `\uXXXX` escapes MUST be rejected (see row above) |
+| Codepoint set                                       | Encoder                               | Decoder                                                                                |
+| --------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------- |
+| `\` (U+005C)                                        | MUST emit `\\`                        | MUST decode `\\` → `\`                                                                 |
+| `"` (U+0022)                                        | MUST emit `\"`                        | MUST decode `\"` → `"`                                                                 |
+| LF (U+000A)                                         | MUST emit `\n`                        | MUST decode `\n` → LF                                                                  |
+| CR (U+000D)                                         | MUST emit `\r`                        | MUST decode `\r` → CR                                                                  |
+| HTAB (U+0009)                                       | MUST emit `\t`                        | MUST decode `\t` → HTAB                                                                |
+| Other U+0000–U+001F controls                        | MUST emit `\uXXXX` with lowercase hex | MUST decode `\uXXXX` (case-insensitive hex)                                            |
+| U+D800–U+DFFF surrogates                            | (not produced by valid encoders)      | MUST reject when decoded from `\uXXXX`, lone or paired                                 |
+| Other BMP codepoints (U+0020–U+D7FF, U+E000–U+FFFF) | MUST emit literal UTF-8               | MUST accept either form                                                                |
+| Supplementary scalar values (U+10000–U+10FFFF)      | MUST emit as literal UTF-8            | MUST accept literal UTF-8; surrogate `\uXXXX` escapes MUST be rejected (see row above) |
 
 Decoders MUST reject any escape sequence not listed above, MUST reject `\u` followed by fewer than four hex digits, and MUST reject unterminated strings.
 
@@ -401,6 +411,7 @@ Within quoted strings, decoders accept the literal controls in `unescaped-char`,
 ### 7.2 Quoting Rules for String Values
 
 Encoders MUST quote a string value if any of the following is true:
+
 - It is empty ("").
 - It has leading or trailing whitespace (U+0020 or U+0009).
 - It equals true, false, or null (case-sensitive).
@@ -417,6 +428,7 @@ Otherwise, encoders MUST emit the string without quotes. Unicode, emoji, and str
 ### 7.3 Key Encoding
 
 Object keys (including entry keys, §9.5) and the field names in a header's field list:
+
 - MUST be unquoted if they match `/^[A-Za-z_][A-Za-z0-9_.]*$/`.
 - Otherwise, they MUST be quoted and escaped per §7.1.
 
@@ -477,22 +489,26 @@ Decoding of value tokens follows §4 (unquoted type inference, quoted strings, n
 ### 9.3 Arrays of Objects – Tabular Form
 
 Column classification (encoding): a column is the sequence of values at one key across all elements.
-- A column is *uniform-primitive* when every value is a primitive.
-- A column is *nested-uniform* when every value is a non-empty object, all these objects have the same set of keys (order per object MAY vary), and every sub-column is itself uniform-primitive or nested-uniform. Nesting depth is unbounded.
+
+- A column is _uniform-primitive_ when every value is a primitive.
+- A column is _nested-uniform_ when every value is a non-empty object, all these objects have the same set of keys (order per object MAY vary), and every sub-column is itself uniform-primitive or nested-uniform. Nesting depth is unbounded.
 
 Tabular detection (encoding; MUST hold for all elements):
+
 - Every element is an object.
 - Each object has at least one key; arrays containing any empty object `{}` MUST NOT use tabular form (encode via §9.4 instead).
 - All objects have the same set of keys (order per object MAY vary).
 - Every column is uniform-primitive or nested-uniform. A column that is neither – e.g., one mixing `null` (a primitive) with objects, or containing any array value or empty object – disqualifies the whole array (encode via §9.4).
 
 When satisfied (encoding), encoders MUST use tabular form, except where §9.4 requires list form:
+
 - Header: `key[N<delim?>]{f1<delim>f2<delim>…}:` where field order is the first object's key encounter order. A uniform-primitive column is emitted as a bare fieldname; a nested-uniform column is emitted as a nested field group `fieldname{…}`, its subfields in the first object's sub-object encounter order, applied recursively.
 - Field names at every nesting level encoded per §7.3.
 - Rows: one line per object at depth +1 under the header; cells are encoded primitive leaf values (§7) joined by the active delimiter, ordered by a depth-first, pre-order walk of the field list (nested groups expanded in place). Each row's cell count equals the header's leaf-field count.
 - Root tabular arrays omit the key: `[N<delim?>]{…}:` followed by rows.
 
 Decoding:
+
 - A tabular header declares the active delimiter and the ordered field list; nested field groups declare nested-object columns.
 - Rows appear at depth +1 as delimiter-separated value lines and contain only primitive cells. The empty-array form of §9.1 does not apply inside rows or inline arrays: a cell or inline element `[]` decodes to the string `[]` (§4).
 - Each row decodes to an object by walking the field list in header order: a leaf field takes the next cell; a nested field group materializes an object from its subfields, applied recursively. Decoded key order at every level is the header's field order at that level.
@@ -511,6 +527,7 @@ Decoding:
 ### 9.4 Mixed and Non-Uniform Arrays – List Form
 
 When tabular requirements are not met (encoding; including any column that is neither uniform-primitive nor nested-uniform, §9.3):
+
 - Header: `key[N<delim?>]:`
 - Each element is rendered as a list item at depth +1 under the header:
   - Primitive: `- <primitive>`
@@ -519,6 +536,7 @@ When tabular requirements are not met (encoding; including any column that is ne
   - Object: formatted per §10 (objects as list items).
 
 Decoding:
+
 - Header declares list length N; nested headers declare their own delimiter (§6).
 - Each list item is a list-item line (§5.2) starting with "- " at depth +1 (or the bare marker "-" for an empty object list item, §10) and is parsed as:
   - Primitive (no unquoted colon and no array header),
@@ -533,16 +551,19 @@ Decoding:
 An object whose values are uniform objects encodes as a table whose rows carry their own keys: the shared field structure appears once in a keyed header (§6), and each entry becomes one entry row.
 
 Keyed tabular detection (encoding; MUST hold):
+
 - The object has at least two entries.
 - Every entry value is a non-empty object, all entry values have the same set of keys (order per entry MAY vary), and every column – the sequence of values at one key across all entry values – is uniform-primitive or nested-uniform (§9.3).
 
 When satisfied (encoding):
+
 - Encoders MUST use the keyed tabular form when the object occupies an object-field position (§8) or the document root (§5). As the value of a nested-uniform column it encodes as a nested field group instead (§9.3). Header: `key[N:<delim?>]{f1<delim>f2<delim>…}:` where N is the entry count. Field order, nested field groups, and field-name encoding follow §9.3, with the first entry value in place of the first element.
 - Entry rows: one line per entry at depth +1 under the header, in entry encounter order: `entrykey: c1<delim>c2<delim>…`. The entry key is encoded per §7.3, followed by a colon and a single space (§12); the cells are the entry value's primitive leaf values (§7), joined by the active delimiter in depth-first pre-order of the field list (§9.3).
 - Root position: when the root object itself satisfies detection, the key is omitted: `[N:<delim?>]{…}:` followed by entry rows. Array elements are anonymous and never encode in keyed tabular form (§10).
 - Objects that fail detection encode per §8 unchanged: an empty object stays `key:`, a single-entry object nests, and any column that is neither uniform-primitive nor nested-uniform keeps the whole object in nested form.
 
 Decoding:
+
 - A keyed header declares the entry count N, the active delimiter, and the field list; the field list is REQUIRED (§6). The decoded value is an object with one key per entry row, in row order.
 - Entry rows appear at depth +1. Each row is parsed in two steps, in this order: first it is split at its first unquoted colon – the token before the colon is the entry key, decoded per §7.4; then the remainder is split on the active delimiter into cells and decodes exactly as a §9.3 row.
 - Cells are primitive tokens (§4). The empty-array form of §9.1 does not apply inside entry rows: `alice: []` is one cell decoding to the string `[]`, and a bare `alice:` has zero cells – a width error, since a field list always declares at least one leaf field.
@@ -559,7 +580,7 @@ For an object appearing as a list item:
 - Encoding (normative): a non-empty object's first field, in encounter order, MUST stand on the hyphen line (`- key: …`, `- key[…]…:`); its other fields, in encounter order, and the content of any scope the first field opens follow the depth model below. An empty object is the bare marker `-`.
 - Decoding (normative):
   - Depth model: a first field carried on a list-item hyphen line at depth d stands at depth d+1 for all scope purposes. A list-item object's fields therefore occupy depth d+1 – the first carried on the hyphen line itself – and a scope opened by that first field (a nested object `- key:`, a non-tabular array header `- key[N<delim?>]:`, tabular rows, or keyed entry rows) has its content at depth d+2; §8's scope rules apply with these depths. A subsequent line at depth d+1 is a further field of the list-item object and terminates the first field's scope.
-    - This model applies only to *keyed* first fields. A keyless header on a hyphen line (`- [M<delim?>]:`, §9.2, §9.4) is the list item itself rather than a field of a list-item object, so it stands at depth d and its items are at depth d+1, per §9.4. The presence or absence of the key before the bracket is the discriminator.
+    - This model applies only to _keyed_ first fields. A keyless header on a hyphen line (`- [M<delim?>]:`, §9.2, §9.4) is the list item itself rather than a field of a list-item object, so it stands at depth d and its items are at depth d+1, per §9.4. The presence or absence of the key before the bracket is the discriminator.
 
 ## 11. Delimiters
 
@@ -608,6 +629,7 @@ Encoders, decoders, and validators each have a per-class checklist below (§13.1
 Option names throughout this specification are concept handles; implementations MAY use language-idiomatic spellings (e.g., `indent_size` in Python, `IndentSize` in Go) when the mapping is documented. Option value tokens (e.g., the delimiter modes comma, tab, and pipe) likewise denote modes; implementations MAY use enums, constants, or other host-idiomatic types.
 
 Options:
+
 - Encoder options:
   - indentSize (default: 2 spaces)
   - delimiter (document delimiter; default: comma; alternatives: tab, pipe)
@@ -622,6 +644,7 @@ Implementations SHOULD declare the specification version they target (e.g., `too
 ### 13.1 Encoder Conformance Checklist
 
 Conforming encoders MUST:
+
 - [ ] Produce UTF-8 output with LF (U+000A) line endings (§1.2)
 - [ ] Use consistent indentation (default 2 spaces, no tabs) (§12)
 - [ ] Escape per §7.1 in quoted strings; never emit other escapes
@@ -641,6 +664,7 @@ Conforming encoders MUST:
 ### 13.2 Decoder Conformance Checklist
 
 Conforming decoders MUST:
+
 - [ ] Prepare lines in the order of §12: byte-order mark, CR, trailing spaces, comment lines (§5.1), blank lines
 - [ ] Treat only SP and HTAB as whitespace, and trim tokens of spaces only (§1.2, §12)
 - [ ] Parse array and keyed headers per §6 (length, keyed marker, delimiter, fields including nested field groups)
@@ -658,6 +682,7 @@ Conforming decoders MUST:
 ### 13.3 Validator Conformance Checklist
 
 Validators SHOULD verify:
+
 - [ ] Every condition of §14
 - [ ] No trailing spaces on any line (§12)
 
@@ -746,6 +771,7 @@ Implementers should be aware that this is a community specification and not a fo
 ## Appendix A: Examples (Informative)
 
 Objects:
+
 ```
 id: 123
 name: Ada
@@ -753,6 +779,7 @@ active: true
 ```
 
 Nested objects:
+
 ```
 user:
   id: 123
@@ -760,11 +787,13 @@ user:
 ```
 
 Primitive arrays:
+
 ```
 tags[3]: admin,ops,dev
 ```
 
 Arrays of primitive arrays:
+
 ```
 pairs[2]:
   - [2]: 1,2
@@ -772,6 +801,7 @@ pairs[2]:
 ```
 
 Tabular arrays:
+
 ```
 items[2]{sku,qty,price}:
   A1,2,9.99
@@ -779,6 +809,7 @@ items[2]{sku,qty,price}:
 ```
 
 Tabular arrays with nested field groups (uniform nested-object columns collapse into the header; rows stay flat):
+
 ```
 orders[2]{id,customer{name,country},total}:
   1,Ada,DK,99
@@ -786,14 +817,17 @@ orders[2]{id,customer{name,country},total}:
 ```
 
 Keyed tabular form (the object's entries become entry rows; the colon after the length marks the keyed header):
+
 ```
 users[2:]{age,city}:
   alice: 30,Berlin
   bob: 25,Oslo
 ```
+
 At the root, the key is omitted: `[2:]{age,city}:` followed by the same entry rows decodes to a root object with keys `alice` and `bob`.
 
 Mixed and non-uniform arrays:
+
 ```
 items[3]:
   - 1
@@ -802,6 +836,7 @@ items[3]:
 ```
 
 Objects as list items (first field on hyphen line):
+
 ```
 items[2]:
   - id: 1
@@ -812,6 +847,7 @@ items[2]:
 ```
 
 Nested tabular inside a list item:
+
 ```
 items[1]:
   - users[2]{id,name}:
@@ -823,6 +859,7 @@ items[1]:
 Note: §10 covers a keyed tabular object in first-field position the same way.
 
 Delimiter variations:
+
 ```
 items[2	]{sku	name	qty	price}:
   A1	Widget	2	9.99
@@ -832,6 +869,7 @@ tags[3|]: reading|gaming|coding
 ```
 
 Quoted colons and disambiguation (rows continue; colon is inside quotes):
+
 ```
 links[2]{id,url}:
   1,"http://a:b"
@@ -839,6 +877,7 @@ links[2]{id,url}:
 ```
 
 Error cases (each fragment below errors on its own in strict mode; §14.4 recovers the last three):
+
 ```
 user:
   key value
@@ -856,6 +895,7 @@ tags[5]: a,b,c
 ```
 
 Edge cases:
+
 ```
 name: ""
 
@@ -880,6 +920,7 @@ decimal: 0.3333333333333333
 ```
 
 Quoted keys with arrays (keys requiring quoting per §7.3):
+
 ```
 "my-key"[3]: 1,2,3
 
@@ -976,21 +1017,26 @@ How implementations in different programming languages may normalize host-specif
 Go implementations commonly normalize the following host types:
 
 Numeric Types:
+
 - `big.Int`: If representable as a canonical decimal integer per §2, emit as number; otherwise convert to quoted decimal string per lossless policy.
 - `math.Inf()`, `math.NaN()`: Convert to `null`.
 
 Temporal Types:
+
 - `time.Time`: Convert to ISO 8601 string via `.Format(time.RFC3339)` or `.Format(time.RFC3339Nano)`.
 
 Collection Types:
+
 - `map[K]V`: Convert to object. Keys must be strings or convertible to strings via `fmt.Sprint`.
 - `[]T` (slices): Preserve as array.
 
 Struct Types:
+
 - Structs with exported fields: Convert to object using JSON struct tags if present.
 - Types implementing `json.Marshaler`: Invoke `MarshalJSON()`, parse the returned bytes as JSON, and normalize the result recursively.
 
 Non-Serializable Types:
+
 - `nil`: Maps to `null`.
 - Functions, channels, `unsafe.Pointer`: Not serializable; behavior is implementation-defined per §3.
 
@@ -999,21 +1045,26 @@ Non-Serializable Types:
 JavaScript implementations commonly normalize the following host types:
 
 Numeric Types:
+
 - `BigInt`: If the value is within `Number.MIN_SAFE_INTEGER` to `Number.MAX_SAFE_INTEGER`, convert to `number`. Otherwise, convert to a quoted decimal string.
 - `NaN`, `Infinity`, `-Infinity`: Convert to `null`.
 
 Temporal Types:
+
 - `Date`: Convert to ISO 8601 string via `.toISOString()` (e.g., `"2025-01-01T00:00:00.000Z"`).
 
 Collection Types:
+
 - `Set`: Convert to array by iterating entries and normalizing each element.
 - `Map`: Convert to object using `String(key)` for keys and normalizing values recursively. Non-string keys are coerced to strings.
 
 Object Types:
+
 - Objects with a `toJSON()` method: Call `value.toJSON()` and normalize the returned value recursively before encoding.
 - Plain objects: Enumerate own enumerable string keys in encounter order; normalize values recursively.
 
 Non-Serializable Types:
+
 - `undefined`, `function`, `Symbol`: Convert to `null`.
 
 ### E.3 Python
@@ -1021,21 +1072,26 @@ Non-Serializable Types:
 Python implementations commonly normalize the following host types:
 
 Numeric Types:
+
 - `decimal.Decimal`: Convert to `float` if representable without loss, OR convert to quoted decimal string for exact preservation (implementation policy).
 - `float('inf')`, `float('-inf')`, `float('nan')`: Convert to `null`.
 - Arbitrary-precision integers (large `int`): Emit as number if within the implementation's documented numeric domain, OR as quoted decimal string per lossless policy.
 
 Temporal Types:
+
 - `datetime.datetime`, `datetime.date`, `datetime.time`: Convert to ISO 8601 string representation via `.isoformat()`.
 
 Collection Types:
+
 - `set`, `frozenset`: Convert to list (array).
 - `dict`: Preserve as object with string keys. Non-string keys must be coerced to strings.
 
 Object Types:
+
 - Custom objects: Extract attributes via `__dict__`, register a `JSONEncoder.default` callback, or use `dataclasses.asdict()` for dataclasses; convert to object (dict) with string keys.
 
 Non-Serializable Types:
+
 - `None`: Maps to `null`.
 - Functions, lambdas, modules: Convert to `null`.
 
@@ -1044,25 +1100,31 @@ Non-Serializable Types:
 Rust implementations commonly normalize the following host types (typically using serialization frameworks like `serde`):
 
 Numeric Types:
+
 - `i128`, `u128`: If representable as a canonical decimal integer per §2, emit as number; otherwise convert to quoted decimal string per lossless policy.
 - `f64::INFINITY`, `f64::NEG_INFINITY`, `f64::NAN`: Convert to `null`.
 
 Temporal Types:
+
 - `chrono::DateTime<T>`: Convert to ISO 8601 string via `.to_rfc3339()`.
 - `chrono::NaiveDate`, `chrono::NaiveTime`: Convert to ISO 8601 partial representations.
 
 Collection Types:
+
 - `HashSet<T>`, `BTreeSet<T>`: Convert to `Vec<T>` (array).
 - `HashMap<K, V>`, `BTreeMap<K, V>`: Convert to object. Keys must be strings or convertible to strings via `Display` or `ToString`.
 
 Enum Types:
+
 - Unit variants: Convert to string of variant name (e.g., `Color::Red` → `"Red"`).
 - Tuple/struct variants: Typically convert to object with `"type"` field and data fields per `serde` conventions.
 
 Struct Types:
+
 - Types implementing `serde::Serialize`: invoke the trait via the implementation's serializer and normalize the produced JSON value.
 
 Non-Serializable Types:
+
 - `Option::None`: Convert to `null`.
 - `Option::Some(T)`: Unwrap and normalize `T`.
 - Function pointers, raw pointers: Not serializable; behavior is implementation-defined per §3.
@@ -1072,25 +1134,30 @@ Non-Serializable Types:
 Java implementations commonly normalize the following host types:
 
 Numeric Types:
+
 - `BigInteger`: If representable as a canonical decimal integer per §2, emit as number; otherwise convert to quoted decimal string per lossless policy.
 - `BigDecimal`: Convert to `double` if representable without loss, OR convert to a quoted decimal string via `.toPlainString()` for exact preservation.
 - `Double.NaN`, `Double.POSITIVE_INFINITY`, `Double.NEGATIVE_INFINITY`: Convert to `null`.
 
 Temporal Types:
+
 - `java.time.Instant`, `OffsetDateTime`: Convert to ISO 8601 string via `.toString()`.
 - `ZonedDateTime`: Convert via `.toOffsetDateTime().toString()` to produce ISO 8601; `ZonedDateTime.toString()` appends a `[Zone/Id]` bracket that is not standard ISO 8601.
 - `LocalDate`, `LocalTime`, `LocalDateTime`: Convert to ISO 8601 representations via `.toString()`.
 
 Collection Types:
+
 - `Map<K, V>`: Convert to object. Keys must be non-null strings; non-string keys must be converted via the implementation's documented policy.
 - `Collection<T>` (List, Set): Convert to array.
 
 Non-Serializable Types:
+
 - `Optional.empty()`: Maps to `null`. `Optional.of(x)`: unwrap and normalize `x`.
 - Functional interfaces (lambdas, method references), reflective types: Not serializable; behavior is implementation-defined per §3.
 
 ### E.6 General Guidance
 
 Implementations in any language should:
+
 1. Provide configuration options where multiple strategies are reasonable (e.g., lossless vs. approximate numeric encoding).
 2. Ensure that normalization is deterministic: encoding the same host value twice produces identical TOON output.

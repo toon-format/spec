@@ -139,10 +139,7 @@
     {
       "name": "never encodes an anonymous array element in keyed tabular form",
       "input": {
-        "items": [
-          { "a": { "x": 1 }, "b": { "x": 2 } },
-          5
-        ]
+        "items": [{ "a": { "x": 1 }, "b": { "x": 2 } }, 5]
       },
       "expected": "items[2]:\n  - a:\n      x: 1\n    b:\n      x: 2\n  - 5",
       "specSection": "9.5",

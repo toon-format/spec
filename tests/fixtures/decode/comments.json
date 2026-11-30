@@ -47,20 +47,14 @@
       "name": "strips comment inside list array without counting as item",
       "input": "items[2]:\n  - a\n  # note\n  - b",
       "expected": {
-        "items": [
-          "a",
-          "b"
-        ]
+        "items": ["a", "b"]
       },
       "specSection": "5.1"
     },
     {
       "name": "strips comment before root array header",
       "input": "# heading\n[2]: a,b",
-      "expected": [
-        "a",
-        "b"
-      ],
+      "expected": ["a", "b"],
       "specSection": "5.1",
       "note": "Root-form discovery runs on the comment-stripped sequence"
     },
@@ -153,9 +147,7 @@
       "name": "parses hyphen list item with hash-leading token as string",
       "input": "items[1]:\n  - #x",
       "expected": {
-        "items": [
-          "#x"
-        ]
+        "items": ["#x"]
       },
       "specSection": "5.1",
       "note": "\"#\" is not the line's first non-space character; comments are full-line only"

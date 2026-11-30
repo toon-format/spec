@@ -45,9 +45,7 @@
       "name": "parses list arrays containing objects with nested properties",
       "input": "items[1]:\n  - id: 1\n    nested:\n      x: 1",
       "expected": {
-        "items": [
-          { "id": 1, "nested": { "x": 1 } }
-        ]
+        "items": [{ "id": 1, "nested": { "x": 1 } }]
       },
       "specSection": "9.4"
     },
@@ -86,7 +84,15 @@
       "name": "parses a list-form array as the first field of a list-item object",
       "input": "items[1]:\n  - matrix[2]:\n      - [2]: 1,2\n      - [2]: 3,4\n    name: grid",
       "expected": {
-        "items": [{ "matrix": [[1, 2], [3, 4]], "name": "grid" }]
+        "items": [
+          {
+            "matrix": [
+              [1, 2],
+              [3, 4]
+            ],
+            "name": "grid"
+          }
+        ]
       },
       "specSection": "10"
     },
@@ -94,7 +100,10 @@
       "name": "parses quoted strings and mixed lengths in nested arrays",
       "input": "pairs[2]:\n  - [2]: a,b\n  - [3]: \"c,d\",\"e:f\",\"true\"",
       "expected": {
-        "pairs": [["a", "b"], ["c,d", "e:f", "true"]]
+        "pairs": [
+          ["a", "b"],
+          ["c,d", "e:f", "true"]
+        ]
       },
       "specSection": "9.2"
     },
@@ -177,13 +186,8 @@
       "name": "keeps every list item when the count mismatches in non-strict mode",
       "input": "a[1]:\n  - 1\n  - 2\nb[3]:\n  - x",
       "expected": {
-        "a": [
-          1,
-          2
-        ],
-        "b": [
-          "x"
-        ]
+        "a": [1, 2],
+        "b": ["x"]
       },
       "options": {
         "strict": false
@@ -203,13 +207,7 @@
     {
       "name": "parses an array of arrays in list-item position",
       "input": "[1]:\n  - [1]:\n    - [1]: 1",
-      "expected": [
-        [
-          [
-            1
-          ]
-        ]
-      ],
+      "expected": [[[1]]],
       "specSection": "9.4"
     },
     {
@@ -251,9 +249,7 @@
       "name": "parses quoted list item shaped like an inline array header",
       "input": "xs[1]:\n  - \"[2]: x\"",
       "expected": {
-        "xs": [
-          "[2]: x"
-        ]
+        "xs": ["[2]: x"]
       },
       "specSection": "9.4"
     },
@@ -261,9 +257,7 @@
       "name": "keeps list items under a legacy [0] header in non-strict mode",
       "input": "a[0]:\n  - x",
       "expected": {
-        "a": [
-          "x"
-        ]
+        "a": ["x"]
       },
       "options": {
         "strict": false
@@ -276,11 +270,7 @@
       "name": "parses list items shaped like headers without a colon as strings",
       "input": "a[3]:\n  - [2]\n  - a[2]{x,x}\n  - [1,2,3]",
       "expected": {
-        "a": [
-          "[2]",
-          "a[2]{x,x}",
-          "[1,2,3]"
-        ]
+        "a": ["[2]", "a[2]{x,x}", "[1,2,3]"]
       },
       "specSection": "6",
       "minSpecVersion": "4.2"

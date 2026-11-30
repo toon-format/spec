@@ -6,7 +6,10 @@
     {
       "name": "quotes strings containing delimiters in nested arrays",
       "input": {
-        "pairs": [["a", "b"], ["c,d", "e:f", "true"]]
+        "pairs": [
+          ["a", "b"],
+          ["c,d", "e:f", "true"]
+        ]
       },
       "expected": "pairs[2]:\n  - [2]: a,b\n  - [3]: \"c,d\",\"e:f\",\"true\"",
       "specSection": "9.2"
@@ -90,13 +93,7 @@
     },
     {
       "name": "uses list form for an array of arrays in list-item position",
-      "input": [
-        [
-          [
-            1
-          ]
-        ]
-      ],
+      "input": [[[1]]],
       "expected": "[1]:\n  - [1]:\n    - [1]: 1",
       "specSection": "9.4"
     },

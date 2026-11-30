@@ -93,7 +93,11 @@
       "name": "collapses sibling nested field groups with depth-first row layout",
       "input": {
         "shipments": [
-          { "id": "s1", "sender": { "name": "ACME", "city": "Berlin" }, "receiver": { "name": "Globex", "city": "Oslo" } }
+          {
+            "id": "s1",
+            "sender": { "name": "ACME", "city": "Berlin" },
+            "receiver": { "name": "Globex", "city": "Oslo" }
+          }
         ]
       },
       "expected": "shipments[1]{id,sender{name,city},receiver{name,city}}:\n  s1,ACME,Berlin,Globex,Oslo",
@@ -125,9 +129,7 @@
     {
       "name": "quotes subfield names inside nested field groups per key encoding",
       "input": {
-        "items": [
-          { "id": 1, "customer": { "full name": "Ada", "country": "UK" } }
-        ]
+        "items": [{ "id": 1, "customer": { "full name": "Ada", "country": "UK" } }]
       },
       "expected": "items[1]{id,customer{\"full name\",country}}:\n  1,Ada,UK",
       "specSection": "9.3"
@@ -159,9 +161,7 @@
     {
       "name": "falls back to list form when a nested object contains an array",
       "input": {
-        "orders": [
-          { "id": 1, "customer": { "name": "Ada", "tags": ["x"] } }
-        ]
+        "orders": [{ "id": 1, "customer": { "name": "Ada", "tags": ["x"] } }]
       },
       "expected": "orders[1]:\n  - id: 1\n    customer:\n      name: Ada\n      tags[1]: x",
       "specSection": "9.3",
@@ -170,9 +170,7 @@
     {
       "name": "falls back to list form when a nested column contains an empty object",
       "input": {
-        "items": [
-          { "id": 1, "meta": {} }
-        ]
+        "items": [{ "id": 1, "meta": {} }]
       },
       "expected": "items[1]:\n  - id: 1\n    meta:",
       "specSection": "9.3",

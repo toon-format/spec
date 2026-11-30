@@ -99,7 +99,11 @@
       "input": "shipments[1]{id,sender{id,city},receiver{id,city}}:\n  s1,ACME,Berlin,Globex,Oslo",
       "expected": {
         "shipments": [
-          { "id": "s1", "sender": { "id": "ACME", "city": "Berlin" }, "receiver": { "id": "Globex", "city": "Oslo" } }
+          {
+            "id": "s1",
+            "sender": { "id": "ACME", "city": "Berlin" },
+            "receiver": { "id": "Globex", "city": "Oslo" }
+          }
         ]
       },
       "specSection": "9.3"
@@ -130,9 +134,7 @@
       "name": "matches braces outside quoted names only when parsing field entries",
       "input": "items[1]{\"a{b}\",c}:\n  1,2",
       "expected": {
-        "items": [
-          { "a{b}": 1, "c": 2 }
-        ]
+        "items": [{ "a{b}": 1, "c": 2 }]
       },
       "specSection": "6",
       "note": "A quoted field name may contain braces; brace matching is quote-aware"
@@ -141,9 +143,7 @@
       "name": "parses quoted subfield names inside nested field groups",
       "input": "items[1]{id,customer{\"full name\",country}}:\n  1,Ada,UK",
       "expected": {
-        "items": [
-          { "id": 1, "customer": { "full name": "Ada", "country": "UK" } }
-        ]
+        "items": [{ "id": 1, "customer": { "full name": "Ada", "country": "UK" } }]
       },
       "specSection": "9.3"
     },
@@ -151,9 +151,7 @@
       "name": "applies last-write-wins for duplicate field names, bare or grouped, in non-strict mode",
       "input": "items[1]{a,a,b,b{x}}:\n  1,2,3,4",
       "expected": {
-        "items": [
-          { "a": 2, "b": { "x": 4 } }
-        ]
+        "items": [{ "a": 2, "b": { "x": 4 } }]
       },
       "options": {
         "strict": false

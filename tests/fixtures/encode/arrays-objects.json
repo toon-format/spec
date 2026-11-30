@@ -29,7 +29,13 @@
       "name": "uses list form for objects containing arrays of arrays",
       "input": {
         "items": [
-          { "matrix": [[1, 2], [3, 4]], "name": "grid" }
+          {
+            "matrix": [
+              [1, 2],
+              [3, 4]
+            ],
+            "name": "grid"
+          }
         ]
       },
       "expected": "items[1]:\n  - matrix[2]:\n      - [2]: 1,2\n      - [2]: 3,4\n    name: grid",
@@ -39,8 +45,19 @@
       "name": "uses tabular form for a list-item object's first field, with and without sibling fields",
       "input": {
         "items": [
-          { "users": [{ "id": 1, "name": "Ada" }, { "id": 2, "name": "Bob" }], "status": "active" },
-          { "users": [{ "id": 3, "name": "Cy" }, { "id": 4, "name": "Dee" }] }
+          {
+            "users": [
+              { "id": 1, "name": "Ada" },
+              { "id": 2, "name": "Bob" }
+            ],
+            "status": "active"
+          },
+          {
+            "users": [
+              { "id": 3, "name": "Cy" },
+              { "id": 4, "name": "Dee" }
+            ]
+          }
         ]
       },
       "expected": "items[2]:\n  - users[2]{id,name}:\n      1,Ada\n      2,Bob\n    status: active\n  - users[2]{id,name}:\n      3,Cy\n      4,Dee",
@@ -50,9 +67,7 @@
     {
       "name": "uses list form for nested object arrays with mismatched keys",
       "input": {
-        "items": [
-          { "users": [{ "id": 1, "name": "Ada" }, { "id": 2 }], "status": "active" }
-        ]
+        "items": [{ "users": [{ "id": 1, "name": "Ada" }, { "id": 2 }], "status": "active" }]
       },
       "expected": "items[1]:\n  - users[2]:\n      - id: 1\n        name: Ada\n      - id: 2\n    status: active",
       "specSection": "10"

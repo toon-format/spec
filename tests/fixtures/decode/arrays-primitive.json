@@ -103,11 +103,7 @@
       "name": "parses quoted key containing escaped quotes and brackets with inline array",
       "input": "\"has \\\"[2]\\\" in it\"[3]: 3,4,5",
       "expected": {
-        "has \"[2]\" in it": [
-          3,
-          4,
-          5
-        ]
+        "has \"[2]\" in it": [3, 4, 5]
       },
       "specSection": "9.1",
       "note": "An escaped quote does not close a quoted key, so the [2] inside it is not a bracket segment"
@@ -116,10 +112,7 @@
       "name": "keeps inline values under a legacy [0] header in non-strict mode",
       "input": "a[0]: 1,2",
       "expected": {
-        "a": [
-          1,
-          2
-        ]
+        "a": [1, 2]
       },
       "options": {
         "strict": false
@@ -132,10 +125,7 @@
       "name": "keeps every inline value when the count mismatches in non-strict mode",
       "input": "tags[1]: a,b",
       "expected": {
-        "tags": [
-          "a",
-          "b"
-        ]
+        "tags": ["a", "b"]
       },
       "options": {
         "strict": false
@@ -147,9 +137,7 @@
       "name": "decodes the inline element [] as a string, not an empty array",
       "input": "a[1]: []",
       "expected": {
-        "a": [
-          "[]"
-        ]
+        "a": ["[]"]
       },
       "specSection": "9.3"
     },
@@ -157,9 +145,7 @@
       "name": "keeps a header whose length exceeds integer range in non-strict mode",
       "input": "a[99999999999999999999]: 1",
       "expected": {
-        "a": [
-          1
-        ]
+        "a": [1]
       },
       "options": {
         "strict": false
